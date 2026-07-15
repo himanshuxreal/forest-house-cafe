@@ -1,141 +1,87 @@
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import siteConfig from "@/config/site.config";
 import { cn } from "@/lib/utils";
 
 export default function Gallery() {
-  const { badge, headline, subheadline, images } = siteConfig.gallery;
-  const [selectedImage, setSelectedImage] = useState<number | null>(null);
+  const { headline, images } = siteConfig.gallery;
+  const targetRef = useRef<HTMLDivElement>(null);
+  
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+  });
 
-  const getAspectClass = (span?: "tall" | "wide" | "normal") => {
-    switch (span) {
-      case "tall":
-        return "aspect-[3/4]";
-      case "wide":
-        return "aspect-[4/3]";
-      default:
-        return "aspect-square";
-    }
-  };
-
-  const getImageHeight = (span?: "tall" | "wide" | "normal") => {
-    return span === "tall" ? 900 : 600;
-  };
+  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-75%"]);
 
   return (
-    <>
-      <section id="gallery" className="section-padding bg-background">
-        <div className="max-w-7xl mx-auto">
-          {/* Section Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center max-w-2xl mx-auto mb-16"
-          >
-            <span className="uppercase tracking-widest text-accent text-sm font-body font-medium">
-              {badge}
-            </span>
-            <h2 className="font-heading text-dark mt-4 mb-5">{headline}</h2>
-            <p className="text-muted font-body text-base leading-relaxed">
-              {subheadline}
-            </p>
-          </motion.div>
+    <section 
+      id="gallery" 
+      ref={targetRef} 
+      className="relative h-[400vh] bg-[#F7F5F0]"
+    >
+      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+        
+        {/* Floating Headline */}
+        <motion.div 
+          className="absolute top-1/4 left-6 md:left-24 z-20 pointer-events-none"
+          style={{ 
+            opacity: useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [1, 1, 0, 0])
+          }}
+        >
+          <h2 className="text-6xl md:text-[8rem] font-heading text-neutral-900 tracking-tighter leading-none mix-blend-exclusion text-white">
+            {headline}
+          </h2>
+        </motion.div>
 
-          {/* Masonry Grid */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="masonry-grid"
-          >
-            {images.map((image, index) => (
+        {/* Horizontal Track */}
+        <motion.div 
+          style={{ x }} 
+          className="flex gap-12 md:gap-24 px-6 md:px-24 ml-[10vw] md:ml-[30vw] items-center"
+        >
+          {images.map((image, index) => {
+            const isPortrait = image.aspect === "portrait";
+            const isSquare = image.aspect === "square";
+            
+            return (
               <div
                 key={index}
-                className="masonry-item"
+                className={cn(
+                  "relative flex-shrink-0 overflow-hidden group",
+                  isPortrait ? "w-[75vw] md:w-[30vw] aspect-[3/4]" :
+                  isSquare ? "w-[85vw] md:w-[40vw] aspect-square" :
+                  "w-[90vw] md:w-[50vw] aspect-[4/3]",
+                  // Stagger vertical alignment for an editorial look
+                  index % 2 === 0 ? "md:mt-32" : "md:-mt-32"
+                )}
               >
-                <div
-                  className={cn(
-                    "group relative rounded-xl overflow-hidden cursor-pointer",
-                    getAspectClass(image.span)
-                  )}
-                  onClick={() => setSelectedImage(index)}
-                >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    width={800}
-                    height={getImageHeight(image.span)}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-
-                  {/* Hover Overlay */}
-                  <div
-                    className={cn(
-                      "absolute inset-0 bg-dark/50 flex items-end p-6",
-                      "opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    )}
+                <div className="absolute inset-0 bg-neutral-900/10 z-10 transition-opacity duration-700 group-hover:opacity-0" />
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  fill
+                  className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+                />
+                
+                {/* Image Caption */}
+                <div className="absolute bottom-6 left-6 z-20 overflow-hidden">
+                  <motion.p 
+                    initial={{ y: "100%" }}
+                    whileInView={{ y: 0 }}
+                    viewport={{ once: false }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                    className="text-white font-body text-sm tracking-widest uppercase bg-black/30 backdrop-blur-md px-4 py-2"
                   >
-                    <p className="text-white font-body text-sm font-medium tracking-wide">
-                      {image.alt}
-                    </p>
-                  </div>
+                    {image.alt}
+                  </motion.p>
                 </div>
               </div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Lightbox Modal */}
-      <AnimatePresence>
-        {selectedImage !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-dark/90 backdrop-blur-sm p-4 cursor-pointer"
-            onClick={() => setSelectedImage(null)}
-          >
-            {/* Close Button */}
-            <button
-              onClick={() => setSelectedImage(null)}
-              className="absolute top-6 right-6 z-10 w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
-              aria-label="Close lightbox"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Image */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="relative max-w-5xl w-full max-h-[85vh]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Image
-                src={images[selectedImage].src}
-                alt={images[selectedImage].alt}
-                width={1200}
-                height={800}
-                className="w-full h-full object-contain rounded-lg"
-              />
-              <p className="text-center text-white/80 font-body text-sm mt-4 tracking-wide">
-                {images[selectedImage].alt}
-              </p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            );
+          })}
+        </motion.div>
+      </div>
+    </section>
   );
 }

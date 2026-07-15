@@ -6,6 +6,8 @@ import { TreePine, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import siteConfig from "@/config/site.config";
 
+import { Camera as Instagram, MapPin, Phone } from "lucide-react";
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -38,13 +40,13 @@ export default function Navbar() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-[var(--ease-cinematic)]",
         scrolled
-          ? "glass shadow-lg shadow-black/5 border-b border-white/20"
-          : "bg-transparent"
+          ? "py-2 bg-dark/70 backdrop-blur-2xl border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)]"
+          : "py-6 bg-transparent"
       )}
     >
-      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-10 relative">
         {/* Logo */}
         <a
           href="#home"
@@ -52,27 +54,19 @@ export default function Navbar() {
             e.preventDefault();
             handleNavClick("#home");
           }}
-          className="group flex items-center gap-2"
+          className="group flex items-center gap-3 relative z-10"
         >
           <TreePine
-            className={cn(
-              "h-6 w-6 transition-colors duration-300",
-              scrolled ? "text-primary" : "text-white"
-            )}
-            strokeWidth={1.8}
+            className="h-7 w-7 text-white transition-transform duration-500 group-hover:scale-110"
+            strokeWidth={1.5}
           />
-          <span
-            className={cn(
-              "font-heading text-xl font-bold tracking-tight transition-colors duration-300 md:text-2xl",
-              scrolled ? "text-primary" : "text-white"
-            )}
-          >
+          <span className="font-heading text-2xl font-medium tracking-tight text-white">
             {siteConfig.name}
           </span>
         </a>
 
-        {/* Desktop Links — centered */}
-        <ul className="hidden items-center gap-1 lg:flex">
+        {/* Desktop Links */}
+        <ul className="hidden items-center gap-10 lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           {siteConfig.nav.links.map((link) => (
             <li key={link.href}>
               <a
@@ -81,40 +75,38 @@ export default function Navbar() {
                   e.preventDefault();
                   handleNavClick(link.href);
                 }}
-                className={cn(
-                  "group relative px-4 py-2 text-sm font-medium tracking-wide transition-colors duration-300 font-body",
-                  scrolled
-                    ? "text-dark/70 hover:text-primary"
-                    : "text-white/80 hover:text-white"
-                )}
+                className="group relative py-2 text-[13px] font-medium tracking-[0.1em] text-white/80 transition-colors duration-300 font-body uppercase hover:text-white"
               >
                 {link.label}
-                {/* Animated underline — grows from center */}
-                <span
-                  className={cn(
-                    "absolute bottom-0.5 left-1/2 h-[2px] w-0 -translate-x-1/2 rounded-full transition-all duration-300 ease-[var(--ease-smooth)] group-hover:w-3/5",
-                    scrolled ? "bg-primary" : "bg-accent"
-                  )}
-                />
+                <span className="absolute -bottom-1 left-1/2 h-[1px] w-0 -translate-x-1/2 bg-white transition-all duration-500 ease-[var(--ease-cinematic)] group-hover:w-full" />
               </a>
             </li>
           ))}
         </ul>
 
-        {/* Desktop CTA */}
-        <a
-          href={siteConfig.nav.cta.href}
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick(siteConfig.nav.cta.href);
-          }}
-          className={cn(
-            "hidden rounded-full px-6 py-2.5 text-sm font-semibold tracking-wide transition-all duration-300 font-body lg:inline-flex",
-            "bg-primary text-white hover:bg-primary-light hover:shadow-lg hover:shadow-primary/25 active:scale-[0.97]"
-          )}
-        >
-          {siteConfig.nav.cta.label}
-        </a>
+        {/* Right Actions */}
+        <div className="hidden lg:flex items-center gap-6 relative z-10">
+          <a href="#" className="text-white/80 hover:text-white transition-colors">
+            <Instagram className="w-4 h-4" strokeWidth={1.5} />
+          </a>
+          <a href={`tel:${siteConfig.location.phone.replace(/\s/g, "")}`} className="text-white/80 hover:text-white transition-colors">
+            <Phone className="w-4 h-4" strokeWidth={1.5} />
+          </a>
+          
+          <a
+            href={siteConfig.nav.cta.href}
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick(siteConfig.nav.cta.href);
+            }}
+            className="group relative flex items-center justify-center overflow-hidden rounded-full bg-white/10 px-6 py-2.5 text-[11px] uppercase tracking-[0.15em] font-medium text-white backdrop-blur-xl border border-white/20 transition-all hover:bg-white/20 hover:border-white/40 shadow-lg"
+          >
+            <span className="relative z-10 flex items-center gap-2">
+              {siteConfig.nav.cta.label}
+            </span>
+            <div className="absolute inset-0 -translate-x-[150%] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-[150%]" />
+          </a>
+        </div>
 
         {/* Mobile Hamburger */}
         <button

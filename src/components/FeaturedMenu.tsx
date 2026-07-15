@@ -1,136 +1,96 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "framer-motion";
 import siteConfig from "@/config/site.config";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 32 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-  },
-};
-
-const staggerContainer = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-  },
-};
-
-const cardVariant = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+import { cn } from "@/lib/utils";
 
 export default function FeaturedMenu() {
-  const { badge, headline, subheadline, items, ctaLabel, ctaHref } =
-    siteConfig.menu;
-
+  const { headline, items } = siteConfig.menu;
   return (
-    <section id="menu" className="section-padding bg-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* ─── Section Header ─── */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          variants={fadeUp}
-          className="mx-auto mb-16 max-w-2xl text-center"
+    <section id="menu" className="py-32 lg:py-48 bg-background relative overflow-hidden">
+      <div className="mx-auto w-full px-6 lg:px-20">
+        
+        {/* Header */}
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-20 md:mb-32 flex flex-col lg:flex-row lg:items-end justify-between gap-10"
         >
-          <div className="mb-4 flex items-center justify-center gap-3">
-            <span className="inline-block h-px w-8 bg-accent" />
-            <span className="font-body text-sm uppercase tracking-widest text-accent">
-              {badge}
-            </span>
-            <span className="inline-block h-px w-8 bg-accent" />
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center gap-4">
+              <span className="inline-block h-px w-12 bg-dark/20" />
+              <p className="font-body text-dark/60 uppercase tracking-[0.2em] text-xs font-medium">
+                Sustainably Sourced
+              </p>
+            </div>
+            <h2 className="font-heading text-dark text-4xl lg:text-6xl">
+              {headline}
+            </h2>
           </div>
-          <h2 className="font-heading text-3xl leading-tight text-dark sm:text-4xl lg:text-5xl">
-            {headline}
-          </h2>
-          <p className="mt-4 font-body text-base leading-relaxed text-muted">
-            {subheadline}
-          </p>
+          
+          <div className="lg:max-w-md">
+            <p className="font-body text-dark/70 text-base lg:text-lg leading-relaxed">
+              Every dish is a reflection of the forest. We forage locally and source sustainably to bring the untamed flavors of the wilderness directly to your table, crafted with intention and slowness.
+            </p>
+          </div>
         </motion.div>
 
-        {/* ─── Menu Grid ─── */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={staggerContainer}
-          className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
-        >
-          {items.map((item) => (
+        {/* Premium Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
+          {items.map((item, index) => (
             <motion.div
               key={item.id}
-              variants={cardVariant}
-              className="group overflow-hidden rounded-2xl bg-background transition-shadow duration-300 hover:shadow-lg"
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 1.2, delay: index * 0.15, ease: [0.16, 1, 0.3, 1] }}
+              className="group relative h-[500px] lg:h-[600px] w-full overflow-hidden rounded-sm cursor-pointer"
             >
-              {/* Card Image */}
-              <div className="relative aspect-[4/3] overflow-hidden">
+              {/* Image Background */}
+              <div className="absolute inset-0 z-0">
                 <Image
                   src={item.image}
                   alt={item.name}
                   fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-110"
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />
-                {/* Item Badge */}
-                {item.badge && (
-                  <span className="absolute right-3 top-3 rounded-full bg-accent px-3 py-1 font-body text-xs font-medium text-dark">
-                    {item.badge}
-                  </span>
-                )}
               </div>
 
-              {/* Card Body */}
-              <div className="p-5 sm:p-6">
-                <span className="font-body text-xs uppercase tracking-wider text-accent">
-                  {item.category}
-                </span>
-                <h3 className="mt-1 font-heading text-lg text-dark">
+              {/* Overlays */}
+              <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-80 transition-opacity duration-700 group-hover:opacity-90" />
+              <div className="absolute inset-0 z-10 bg-black/20 transition-opacity duration-700 group-hover:bg-transparent" />
+
+              {/* Content */}
+              <div className="absolute inset-0 z-20 flex flex-col justify-end p-8 lg:p-10 transition-transform duration-700 ease-[var(--ease-cinematic)] translate-y-6 group-hover:translate-y-0">
+                <div className="flex items-center justify-between mb-4 opacity-0 transition-opacity duration-700 delay-100 group-hover:opacity-100">
+                  <span className="font-body text-[10px] uppercase tracking-[0.2em] text-white/70">
+                    {item.category}
+                  </span>
+                  <span className="font-heading text-xl text-white/90">
+                    {item.price}
+                  </span>
+                </div>
+                
+                <h3 className="font-heading text-3xl md:text-4xl text-white mb-4">
                   {item.name}
                 </h3>
-                <p className="mt-2 font-body text-sm leading-relaxed text-muted">
+                
+                <p className="font-body text-sm leading-relaxed text-white/70 opacity-0 transition-opacity duration-700 delay-150 group-hover:opacity-100 h-0 group-hover:h-auto overflow-hidden">
                   {item.description}
                 </p>
-                <p className="mt-4 font-heading text-xl text-accent">
-                  {item.price}
-                </p>
+
+                {/* Animated Line */}
+                <div className="h-[1px] w-0 bg-white/40 mt-6 transition-all duration-700 ease-out group-hover:w-full" />
               </div>
             </motion.div>
           ))}
-        </motion.div>
+        </div>
 
-        {/* ─── CTA Button ─── */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-40px" }}
-          variants={fadeUp}
-          className="mt-14 flex justify-center"
-        >
-          <a
-            href={ctaHref}
-            className={cn(
-              "inline-flex items-center rounded-full border-2 border-primary px-8 py-3",
-              "font-body text-sm font-medium tracking-wide text-primary",
-              "transition-colors duration-300",
-              "hover:bg-primary hover:text-white",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            )}
-          >
-            {ctaLabel}
-          </a>
-        </motion.div>
       </div>
     </section>
   );

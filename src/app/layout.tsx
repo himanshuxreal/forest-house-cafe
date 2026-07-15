@@ -3,18 +3,17 @@ import "./globals.css";
 import siteConfig from "@/config/site.config";
 
 export const metadata: Metadata = {
-  title: siteConfig.seo.title,
-  description: siteConfig.seo.description,
-  keywords: siteConfig.seo.keywords,
+  title: `${siteConfig.name} — ${siteConfig.tagline}`,
+  description: siteConfig.about.paragraphs[0],
   openGraph: {
-    title: siteConfig.seo.title,
-    description: siteConfig.seo.description,
+    title: siteConfig.name,
+    description: siteConfig.tagline,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.seo.title,
-    description: siteConfig.seo.description,
+    title: siteConfig.name,
+    description: siteConfig.tagline,
   },
 };
 

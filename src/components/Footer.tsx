@@ -1,23 +1,37 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  Leaf,
-  Instagram,
-  Facebook,
-  Twitter,
-  ArrowUp,
-} from "lucide-react";
+import { Leaf, ArrowUp, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import siteConfig from "@/config/site.config";
-import type { ComponentType } from "react";
-import type { LucideProps } from "lucide-react";
+import type { ReactNode } from "react";
+
+/* ── Social SVG Icons ── */
+const InstagramIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
+
+const FacebookIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+  </svg>
+);
+
+const TwitterIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
+  </svg>
+);
 
 /* ── Platform → Icon mapping ── */
-const socialIconMap: Record<string, ComponentType<LucideProps>> = {
-  Instagram,
-  Facebook,
-  Twitter,
+const socialIconMap: Record<string, () => ReactNode> = {
+  Instagram: InstagramIcon,
+  Facebook: FacebookIcon,
+  Twitter: TwitterIcon,
 };
 
 export default function Footer() {
@@ -27,7 +41,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-dark text-white">
+    <footer className="bg-primary text-white border-t border-white/10">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -67,7 +81,7 @@ export default function Footer() {
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     )}
                   >
-                    {Icon && <Icon className="h-4 w-4" />}
+                    {Icon ? <Icon /> : <Globe className="h-4 w-4" />}
                   </a>
                 );
               })}

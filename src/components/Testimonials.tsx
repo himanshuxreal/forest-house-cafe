@@ -1,134 +1,96 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Image from "next/image";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import siteConfig from "@/config/site.config";
-import { cn } from "@/lib/utils";
-
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
-  },
-};
-
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <span className="inline-flex gap-0.5 text-accent" aria-label={`${rating} out of 5 stars`}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className={cn("text-sm", i < rating ? "opacity-100" : "opacity-25")}>
-          ★
-        </span>
-      ))}
-    </span>
-  );
-}
 
 export default function Testimonials() {
-  const { badge, headline, subheadline, items } = siteConfig.testimonials;
+  const { headline, items } = siteConfig.testimonials;
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % items.length);
+    }, 7000);
+    return () => clearInterval(timer);
+  }, [items.length]);
 
   return (
-    <section id="testimonials" className="section-padding bg-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
+    <section 
+      id="testimonials"
+      className="relative min-h-screen bg-[#111] flex items-center justify-center overflow-hidden py-24"
+    >
+      {/* Background grain */}
+      <div 
+        className="absolute inset-0 opacity-20 mix-blend-overlay pointer-events-none" 
+        style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.65\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E")' }}
+      />
+
+      <div className="w-full max-w-7xl mx-auto px-6 md:px-12 relative z-10 flex flex-col items-center">
+        
+        <motion.p 
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="mx-auto mb-16 max-w-2xl text-center"
+          viewport={{ once: true }}
+          className="text-neutral-500 uppercase tracking-[0.4em] text-xs font-medium mb-16 md:mb-24"
         >
-          <span className="mb-4 inline-block rounded-full bg-primary/10 px-4 py-1.5 font-body text-xs font-semibold uppercase tracking-widest text-primary">
-            {badge}
-          </span>
-          <h2 className="mt-4 font-heading text-3xl font-bold text-dark sm:text-4xl lg:text-5xl">
-            {headline}
-          </h2>
-          <p className="mt-4 font-body text-base leading-relaxed text-muted sm:text-lg">
-            {subheadline}
-          </p>
-        </motion.div>
+          {headline}
+        </motion.p>
 
-        {/* Testimonial Cards Grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          className="mx-auto grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-2"
-        >
-          {items.map((testimonial) => (
+        <div className="relative w-full min-h-[50vh] md:min-h-[60vh] flex items-center justify-center">
+          <AnimatePresence mode="wait">
             <motion.div
-              key={testimonial.id}
-              variants={cardVariants}
-              className="relative rounded-2xl border border-background-alt bg-background p-8"
+              key={currentIndex}
+              initial={{ opacity: 0, filter: "blur(12px)", scale: 0.95 }}
+              animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+              exit={{ opacity: 0, filter: "blur(12px)", scale: 1.05 }}
+              transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-0 flex flex-col items-center justify-center text-center"
             >
-              {/* Decorative Opening Quote */}
-              <span
-                className="pointer-events-none absolute left-6 top-4 select-none font-heading text-6xl leading-none text-accent/20"
-                aria-hidden="true"
+              <h3 className="font-heading text-4xl md:text-6xl lg:text-7xl xl:text-[5.5rem] text-neutral-100 leading-[1.15] md:leading-[1.1] tracking-tight max-w-6xl mx-auto mb-16">
+                &ldquo;{items[currentIndex].quote}&rdquo;
+              </h3>
+              
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, delay: 0.6, ease: "easeOut" }}
+                className="flex flex-col items-center gap-6"
               >
-                &ldquo;
-              </span>
-
-              {/* Quote Text */}
-              <blockquote className="relative z-10 pt-6">
-                <p className="font-body text-base italic leading-relaxed text-dark">
-                  {testimonial.quote}
-                </p>
-              </blockquote>
-
-              {/* Divider */}
-              <div className="mt-6 border-t border-accent/20 pt-6">
-                {/* Author Row */}
-                <div className="flex items-center gap-4">
-                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
-                    <Image
-                      src={testimonial.image}
-                      alt={testimonial.name}
-                      fill
-                      className="object-cover"
-                      sizes="48px"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-heading text-sm font-semibold text-dark">
-                      {testimonial.name}
-                    </p>
-                    <p className="font-body text-sm text-muted">
-                      {testimonial.role}
-                    </p>
-                  </div>
-                  <StarRating rating={testimonial.rating} />
+                <div className="h-px w-16 bg-neutral-600" />
+                <div>
+                  <p className="font-heading text-2xl md:text-3xl text-neutral-200 mb-2">
+                    {items[currentIndex].name}
+                  </p>
+                  <p className="font-body text-xs text-neutral-500 uppercase tracking-[0.2em]">
+                    {items[currentIndex].role}
+                  </p>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
-          ))}
-        </motion.div>
+          </AnimatePresence>
+        </div>
 
-        {/* Navigation Dots (mobile page indicator) */}
-        <div className="mt-10 flex items-center justify-center gap-2 md:hidden">
-          {items.map((testimonial, index) => (
-            <span
-              key={testimonial.id}
-              className={cn(
-                "h-2 w-2 rounded-full transition-colors",
-                index === 0 ? "bg-primary" : "bg-primary/25"
-              )}
-            />
+        {/* Progress Indicators */}
+        <div className="flex gap-6 mt-20">
+          {items.map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => setCurrentIndex(idx)}
+              className="relative py-4 group"
+              aria-label={`View testimonial ${idx + 1}`}
+            >
+              <div 
+                className={`h-[2px] transition-all duration-700 ease-out ${
+                  idx === currentIndex 
+                    ? 'w-16 bg-neutral-200' 
+                    : 'w-8 bg-neutral-800 group-hover:bg-neutral-600'
+                }`} 
+              />
+            </button>
           ))}
         </div>
+
       </div>
     </section>
   );

@@ -1,101 +1,68 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Phone, MessageCircle } from "lucide-react";
-import { cn } from "@/lib/utils";
 import siteConfig from "@/config/site.config";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
+import { ArrowRight, CalendarDays, Mail } from "lucide-react";
 
 export default function ContactCTA() {
   return (
-    <section
-      id="reserve"
-      className={cn(
-        "noise-overlay relative overflow-hidden",
-        "bg-primary py-24 md:py-32 lg:py-40"
-      )}
-    >
-      {/* ── Decorative elements ── */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-accent opacity-10 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 -right-40 h-[600px] w-[600px] rounded-full bg-accent opacity-[0.07] blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-px w-[60%] -translate-x-1/2 -translate-y-1/2 bg-accent/20"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute right-12 top-16 h-24 w-24 rounded-full border border-accent/20"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-20 left-16 h-16 w-16 rounded-full border border-accent/15"
-      />
+    <section className="relative h-screen w-full overflow-hidden flex items-center justify-center">
+      <div className="absolute inset-0 w-full h-full">
+        <Image
+          src={siteConfig.hero.videoPlaceholderImage}
+          alt="Atmosphere"
+          fill
+          className="object-cover scale-105"
+          quality={90}
+        />
+        {/* Extreme Contrast Overlays */}
+        <div className="absolute inset-0 bg-dark/60 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/40 to-dark/80" />
+        <div className="grain-overlay opacity-40" />
+      </div>
 
-      {/* ── Content ── */}
-      <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
-        <motion.h2
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="font-heading text-3xl leading-tight text-white md:text-5xl lg:text-6xl"
+      <div className="relative z-10 flex flex-col items-center text-center container-premium px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 50, filter: "blur(10px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true }}
+          className="max-w-4xl"
         >
-          {siteConfig.cta.headline}
-        </motion.h2>
+          <span className="font-body text-xs sm:text-sm uppercase tracking-[0.4em] text-white/70 mb-8 block drop-shadow-md font-medium">
+            Begin Your Journey
+          </span>
+          <h2 className="font-heading text-white mb-12 drop-shadow-2xl">
+            A Table In The Forest Awaits
+          </h2>
+          
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-16">
+            {/* Primary Action Button */}
+            <a 
+              href="#location" 
+              className="group relative flex items-center justify-center overflow-hidden rounded-full bg-white px-10 py-5 text-[13px] uppercase tracking-[0.15em] font-semibold text-dark shadow-[0_8px_32px_rgba(255,255,255,0.15)] transition-all hover:bg-neutral-200 hover:scale-105"
+            >
+              <span className="relative z-10 flex items-center gap-3">
+                <CalendarDays className="w-4 h-4" />
+                Reserve a Table
+                <ArrowRight className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" />
+              </span>
+            </a>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
-          className="mx-auto mt-6 max-w-2xl font-body text-base text-white/70 md:text-lg"
-        >
-          {siteConfig.cta.subheadline}
-        </motion.p>
-
-        {/* ── Buttons ── */}
-        <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5">
-          <motion.a
-            href={siteConfig.cta.primaryCta.href}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
-            className={cn(
-              "inline-flex items-center gap-2.5 rounded-full bg-accent px-8 py-4",
-              "font-body text-sm font-semibold text-dark",
-              "shadow-lg shadow-accent/20 transition-transform hover:scale-105",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-            )}
-          >
-            <Phone className="h-5 w-5" />
-            {siteConfig.cta.primaryCta.label}
-          </motion.a>
-
-          <motion.a
-            href={siteConfig.cta.secondaryCta.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.5, delay: 0.45, ease: "easeOut" }}
-            className={cn(
-              "inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-8 py-4",
-              "font-body text-sm font-semibold text-white backdrop-blur-sm",
-              "transition-colors hover:bg-white/20",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-            )}
-          >
-            <MessageCircle className="h-5 w-5" />
-            {siteConfig.cta.secondaryCta.label}
-          </motion.a>
-        </div>
+            {/* Secondary Action Button */}
+            <a 
+              href={`mailto:${siteConfig.location.email}`}
+              className="group relative flex items-center justify-center overflow-hidden rounded-full bg-white/5 px-10 py-5 border border-white/20 text-white font-body text-[13px] uppercase tracking-[0.15em] font-medium backdrop-blur-xl transition-all hover:bg-white/10 hover:border-white/40 shadow-lg hover:scale-105"
+            >
+              <span className="relative z-10 flex items-center gap-3">
+                <Mail className="w-4 h-4" />
+                Contact Us
+              </span>
+            </a>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
